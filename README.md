@@ -67,6 +67,7 @@ HTML/CSS/JS frontend served as static resources.
 
 | Environment variable | Default | Effect |
 |---|---|---|
+| `HOST` | `127.0.0.1` | Bind address. The default makes the app reachable only from this machine. Use `0.0.0.0` to accept connections from other hosts (the Docker image does this). |
 | `PORT` | `8080` | HTTP port. |
 | `SECURE_COOKIES` | unset (`false`) | Set to `true` to mark the session cookie `Secure`. Use it whenever the app is served over HTTPS (e.g. behind a TLS-terminating proxy). |
 
@@ -94,6 +95,30 @@ src/main/resources/logback.xml
 src/test/kotlin/...         unit and API tests (synthetic PDFs generated with PDFBox)
 docs/
 ```
+
+## Deployment
+
+The app ships as a Docker image (works on Render, Fly.io, Railway, Cloud Run, etc.).
+
+```
+docker build -t explainmystatement .
+docker run --rm -p 8080:8080 explainmystatement
+```
+
+Environment variables:
+
+- `HOST` (default `127.0.0.1`, i.e. only this machine; the Docker image sets `0.0.0.0` so the container port can be
+  published): bind address.
+- `PORT` (default `8080`): HTTP port; most platforms inject it automatically.
+- `SECURE_COOKIES` (`true` in the image): marks the session cookie `Secure`. Requires HTTPS at the platform edge;
+  `X-Forwarded-Proto` from the proxy is honored. Set to `false` only for plain-HTTP local runs.
+- `JAVA_OPTS` (image default `-XX:MaxRAMPercentage=75`): extra JVM flags.
+
+Health check: `GET /health` returns `200 {"status":"ok"}`, with no session and no cookie.
+
+**Single instance only.** Sessions live in process memory. A restart, redeploy or scale-to-zero drops all
+sessions, and running more than one instance breaks them (requests land on an instance that does not know the
+session). Run exactly one instance and disable autoscaling and scale-to-zero.
 
 ## Documentation
 

@@ -3,6 +3,7 @@ package com.explainmystatement
 import com.explainmystatement.api.ErrorBody
 import com.explainmystatement.api.apiRoutes
 import com.explainmystatement.session.SessionStore
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -12,8 +13,11 @@ import io.ktor.server.http.content.staticResources
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.forwardedheaders.XForwardedHeaders
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.sessions.Sessions
 import io.ktor.server.sessions.cookie
@@ -37,11 +41,16 @@ data class AppConfig(
 
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
-    embeddedServer(Netty, port = port) { module() }.start(wait = true)
+    val host = System.getenv("HOST")?.takeIf { it.isNotBlank() } ?: "127.0.0.1"
+    embeddedServer(Netty, host = host, port = port) { module() }.start(wait = true)
 }
 
 fun Application.module(config: AppConfig = AppConfig()) {
     val log = LoggerFactory.getLogger("explainmystatement")
+
+    // PaaS platforms terminate TLS at a proxy and forward plain HTTP to the container. Ktor only emits a
+    // Secure cookie when it believes the request is HTTPS, so honor X-Forwarded-Proto/Host from the proxy.
+    install(XForwardedHeaders)
 
     install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true; encodeDefaults = true })
@@ -80,6 +89,8 @@ fun Application.module(config: AppConfig = AppConfig()) {
     }
 
     routing {
+        // Liveness probe for the platform: no session, no cookie.
+        get("/health") { call.respondText("""{"status":"ok"}""", ContentType.Application.Json) }
         apiRoutes(config)
         staticResources("/", "static")
     }

@@ -47,6 +47,15 @@ class ApiTest {
         }
     }
 
+    @Test
+    fun `health endpoint returns ok without a session cookie`() = testApplication {
+        val client = setup()
+        val res = client.get("/health")
+        assertEquals(HttpStatusCode.OK, res.status)
+        assertEquals("""{"status":"ok"}""", res.bodyAsText())
+        assertEquals(null, res.headers[HttpHeaders.SetCookie])
+    }
+
     private suspend fun HttpClient.consent() {
         val session = get("/api/session").body<SessionInfo>()
         val res = post("/api/consent") {
