@@ -1,0 +1,67 @@
+:root {
+  --bg: #f7f7f5;
+  --fg: #1d1d1b;
+  --muted: #5c5c57;
+  --card: #ffffff;
+  --line: #d9d9d4;
+  --accent: #1f5fbf;
+  --accent-fg: #ffffff;
+  --warn-bg: #fff4d6;
+  --warn-fg: #6b4a00;
+  --danger: #b3261e;
+  --ok: #1e7a3c;
+  --bar: #1f5fbf;
+  --bar-extra: #d9822b;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --fg: #ededea; --muted: #a8a8a2; --card: #20201e; --line: #3a3a37;
+    --accent: #7fb0ff; --accent-fg: #0d1a2e; --warn-bg: #3a2f10; --warn-fg: #f3d68a;
+    --danger: #ff8a80; --ok: #7bd59a; --bar: #7fb0ff; --bar-extra: #f0a65c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; font-size: 16px; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--card); padding: 8px; z-index: 10; }
+.top { border-bottom: 1px solid var(--line); padding: 16px 0 8px; }
+.brand { font-weight: 700; font-size: 1.25rem; margin: 0; }
+.tagline { margin: 4px 0 0; color: var(--muted); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+.tabs button { white-space: nowrap; background: transparent; border: 1px solid transparent; }
+.tabs button[aria-current="page"] { border-color: var(--line); background: var(--card); font-weight: 600; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; margin-top: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 12px 0; }
+.card.inline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+label { display: block; font-weight: 600; margin: 8px 0 4px; }
+label.check { font-weight: 400; display: flex; gap: 8px; align-items: flex-start; }
+input, select, button { font: inherit; min-height: 44px; }
+input, select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+input[type="checkbox"] { width: auto; min-height: auto; margin-top: 4px; }
+.card.inline input, .card.inline select { width: auto; }
+button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; margin-top: 8px; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.danger { color: var(--danger); border-color: var(--danger); }
+button.small { min-height: 36px; padding: 4px 10px; margin: 2px; font-size: .9rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hint, .muted { color: var(--muted); font-size: .9rem; }
+.status { padding: 10px 14px; border-radius: 8px; margin: 12px 0; background: var(--card); border: 1px solid var(--line); }
+.status.error { border-color: var(--danger); color: var(--danger); }
+.warn { background: var(--warn-bg); color: var(--warn-fg); padding: 10px 14px; border-radius: 8px; margin: 8px 0; }
+ul.plain { padding-left: 20px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+.bar { height: 10px; background: var(--bar); border-radius: 4px; min-width: 2px; }
+.bar.extra { background: var(--bar-extra); }
+.bars { display: flex; gap: 2px; min-width: 120px; }
+.big { font-size: 1.6rem; font-weight: 700; }
+.tag { display: inline-block; font-size: .8rem; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); }
+.foot { color: var(--muted); font-size: .85rem; padding-top: 24px; padding-bottom: 24px; }
+dialog { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); }
+dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
+pre.letter { white-space: pre-wrap; background: var(--bg); padding: 12px; border-radius: 6px; }

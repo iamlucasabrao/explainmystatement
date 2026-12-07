@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>explainmystatement · Entenda sua fatura e veja as próximas</title>
+  <meta name="description" content="Envie o PDF da fatura do cartão, entenda cada cobrança, encontre assinaturas e tarifas e veja quanto já está comprometido nas próximas faturas. Sem conectar o banco.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">explainmystatement</p>
+    <p class="tagline">Antes de parcelar, veja como ficam suas próximas faturas e entenda o que você já paga.</p>
+  </div>
+</header>
+
+<nav class="tabs wrap" aria-label="Seções">
+  <button type="button" data-tab="upload" aria-current="page">Enviar fatura</button>
+  <button type="button" data-tab="statements">Lançamentos</button>
+  <button type="button" data-tab="charges">Cobranças</button>
+  <button type="button" data-tab="forecast">Previsão</button>
+  <button type="button" data-tab="simulate">Simulador</button>
+  <button type="button" data-tab="history">Histórico</button>
+  <button type="button" data-tab="privacy">Privacidade</button>
+</nav>
+
+<main id="main" class="wrap">
+  <div id="status" role="status" aria-live="polite" class="status" hidden></div>
+
+  <section id="tab-upload" class="panel">
+    <h1>Envie o PDF da fatura do cartão</h1>
+    <p>Sem conectar o banco. O arquivo é lido em memória e descartado na hora; guardamos só os lançamentos, nesta sessão.</p>
+
+    <form id="consent-form" class="card" hidden>
+      <h2>Antes do primeiro envio</h2>
+      <ul class="plain">
+        <li><strong>O que lemos:</strong> lançamentos, parcelas, totais, vencimento, emissor e os 4 últimos dígitos do cartão.</li>
+        <li><strong>O que descartamos:</strong> o PDF original (imediatamente, mesmo se der erro), CPF e número completo do cartão.</li>
+        <li><strong>Por quanto tempo:</strong> só enquanto esta sessão estiver ativa (até 2 horas sem uso). Você pode apagar tudo antes, a qualquer momento.</li>
+        <li><strong>Sem conta e sem e-mail:</strong> não enviamos marketing nem lembretes.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="consent-check" required> Li e concordo com o tratamento descrito acima (versão <span id="consent-version"></span>).</label>
+      <button type="submit" class="primary">Concordo e quero continuar</button>
+    </form>
+
+    <form id="upload-form" class="card" hidden>
+      <label for="file">PDF da fatura</label>
+      <input id="file" name="file" type="file" accept="application/pdf,.pdf" required>
+      <div id="password-row" hidden>
+        <label for="password">Senha do PDF (não é armazenada)</label>
+        <input id="password" name="password" type="password" autocomplete="off">
+      </div>
+      <button type="submit" class="primary">Enviar e analisar</button>
+      <p class="hint">Até 10 MB. Emissores reconhecidos: Nubank, Itaú, Bradesco, Santander, C6 e Inter (leitura em validação).</p>
+    </form>
+
+    <form id="issuer-form" class="card" hidden>
+      <h2>Pedir suporte a um emissor</h2>
+      <label for="issuer">Nome do banco ou emissor</label>
+      <input id="issuer" required maxlength="60">
+      <button type="submit">Registrar pedido</button>
+    </form>
+
+    <div id="upload-warnings"></div>
+  </section>
+
+  <section id="tab-statements" class="panel" hidden>
+    <h1>Lançamentos</h1>
+    <p>Confira os lançamentos lidos. Itens marcados com ⚠ tiveram leitura incerta. Edite para corrigir: previsão e cobranças são recalculadas.</p>
+    <div id="statements"></div>
+  </section>
+
+  <section id="tab-charges" class="panel" hidden>
+    <h1>Cobranças que você pode não ter notado</h1>
+    <div id="alerts"></div>
+    <div id="charges"></div>
+  </section>
+
+  <section id="tab-forecast" class="panel" hidden>
+    <h1>Previsão das próximas faturas</h1>
+    <form id="forecast-form" class="card inline">
+      <label for="fc-months">Meses</label>
+      <select id="fc-months"><option>6</option><option selected>12</option><option>18</option><option>24</option></select>
+      <label class="check"><input type="checkbox" id="fc-recurring"> Incluir assinaturas recorrentes (estimativa)</label>
+      <label for="fc-budget">Quanto você consegue pagar de fatura por mês (opcional)</label>
+      <input id="fc-budget" inputmode="decimal" placeholder="ex.: 2.500,00">
+      <button type="submit">Atualizar</button>
+    </form>
+    <div id="forecast"></div>
+  </section>
+
+  <section id="tab-simulate" class="panel" hidden>
+    <h1>Simular uma compra parcelada</h1>
+    <form id="simulate-form" class="card">
+      <label for="sim-amount">Valor da compra (R$)</label>
+      <input id="sim-amount" inputmode="decimal" required placeholder="ex.: 1.200,00">
+      <label for="sim-n">Número de parcelas</label>
+      <input id="sim-n" type="number" min="1" max="48" value="10" required>
+      <label for="sim-card">Cartão</label>
+      <select id="sim-card" required></select>
+      <label for="sim-rate">Juros ao mês (%, opcional)</label>
+      <input id="sim-rate" inputmode="decimal" placeholder="vazio = sem juros">
+      <button type="submit" class="primary">Simular</button>
+    </form>
+    <div id="simulation"></div>
+  </section>
+
+  <section id="tab-history" class="panel" hidden>
+    <h1>Histórico desta sessão</h1>
+    <div id="history"></div>
+  </section>
+
+  <section id="tab-privacy" class="panel" hidden>
+    <h1>O que fazemos com sua fatura</h1>
+    <ul class="plain">
+      <li>O PDF é processado em memória e nunca é gravado em disco, log ou backup.</li>
+      <li>CPF e número completo do cartão são descartados na leitura; guardamos apenas o emissor e os 4 últimos dígitos.</li>
+      <li>Os lançamentos ficam só nesta sessão, no servidor, e expiram após 2 horas sem uso.</li>
+      <li>Nada é enviado a provedores de IA nem a terceiros.</li>
+      <li>As análises são informativas. Não fazemos recomendação de crédito nem consultoria financeira.</li>
+    </ul>
+    <button type="button" id="delete-data" class="danger">Apagar todos os meus dados agora</button>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Informação educativa. Não é consultoria financeira nem oferta de crédito.</p>
+</footer>
+
+<dialog id="dialog">
+  <form method="dialog" id="dialog-form">
+    <div id="dialog-body"></div>
+    <div class="actions">
+      <button value="cancel" type="submit">Fechar</button>
+      <button id="dialog-ok" value="ok" type="submit" class="primary" hidden>Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
